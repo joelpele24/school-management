@@ -1,0 +1,21 @@
+# Fichiers système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Fichiers de mots de passe et configuration locale
+.env
+*.log
+
+# Si vous utilisez Node.js / React / Vue
+node_modules/
+dist/
+build/
+
+# Si vous utilisez PHP / Laravel
+vendor/
+
+# Si vous utilisez Python
+__pycache__/
+venv/

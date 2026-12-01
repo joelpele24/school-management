@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  DIRECTOR
+  SECRETARY
+  ECONOMIST
+  ACCOUNTANT
+  TEACHER
+  PARENT
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum StudentStatus {
+  ACTIVE
+  ARCHIVED
+  GRADUATED
+  TRANSFERRED
+}
+
+enum PaymentMethod {
+  CASH
+  MOBILE_MONEY
+  BANK_TRANSFER
+  CHECK
+}
+
+enum PaymentStatus {
+  PENDING
+  PARTIAL
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+model School {
+  id        String   @id @default(uuid())
+  name      String
+  address   String?
+  phone     String?
+  email     String?
+  createdAt DateTime @default(now())
+  users     User[]
+  students  Student[]
+  classes   Class[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  phone        String?
+  role         UserRole @default(TEACHER)
+  status       UserStatus @default(ACTIVE)
+  schoolId     String?
+  school       School?  @relation(fields: [schoolId], references: [id])
+  createdAt    DateTime @default(now())
+  refreshTokens RefreshToken[]
+  logs          Log[]
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  token     String    @unique @db.VarChar(500)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model Student {
+  id        String        @id @default(uuid())
+  matricule String        @unique
+  firstName String
+  lastName  String
+  gender    String?
+  birthDate DateTime?
+  address   String?
+  status    StudentStatus @default(ACTIVE)
+  schoolId  String
+  school    School        @relation(fields: [schoolId], references: [id])
+  classId   String?
+  class     Class?        @relation(fields: [classId], references: [id])
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  payments  Payment[]
+  grades    Grade[]
+}
+
+model Section {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  language  String?
+  createdAt DateTime @default(now())
+  classes   Class[]
+  cycles    Cycle[]
+}
+
+model Cycle {
+  id        String   @id @default(uuid())
+  name      String
+  sectionId String?
+  section   Section? @relation(fields: [sectionId], references: [id])
+  createdAt DateTime @default(now())
+  levels    Level[]
+}
+
+model Level {
+  id        String   @id @default(uuid())
+  name      String
+  priority  Int      @default(0)
+  cycleId   String?
+  cycle     Cycle?   @relation(fields: [cycleId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Class {
+  id        String   @id @default(uuid())
+  name      String
+  level     String?
+  capacity  Int      @default(30)
+  schoolId  String
+  school    School   @relation(fields: [schoolId], references: [id])
+  sectionId String?
+  section   Section? @relation(fields: [sectionId], references: [id])
+  createdAt DateTime @default(now())
+  students  Student[]
+  subjects  ClassSubject[]
+  grades    Grade[]
+}
+
+model Subject {
+  id            String         @id @default(uuid())
+  name          String
+  code          String?        @unique
+  coefficient   Float          @default(1)
+  createdAt     DateTime       @default(now())
+  classSubjects ClassSubject[]
+  grades        Grade[]
+}
+
+model ClassSubject {
+  id        String  @id @default(uuid())
+  classId   String
+  class     Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  @@unique([classId, subjectId])
+}
+
+model Payment {
+  id        String        @id @default(uuid())
+  reference String        @unique
+  studentId String
+  student   Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  amount    Float
+  method    PaymentMethod @default(CASH)
+  status    PaymentStatus @default(PENDING)
+  notes     String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  details   PaymentDetail[]
+}
+
+model PaymentDetail {
+  id        String  @id @default(uuid())
+  paymentId String
+  payment   Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  label     String
+  amount    Float
+}
+
+model Grade {
+  id        String   @id @default(uuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id])
+  classId   String?
+  class     Class?   @relation(fields: [classId], references: [id])
+  score     Float
+  maxScore  Float    @default(20)
+  term      String   @default("T1")
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Log {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String?
+  entityId  String?
+  details   String?  @db.Text
+  createdAt DateTime @default(now())
+}
