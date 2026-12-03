@@ -1,0 +1,183 @@
+📑 CAHIER DES CHARGES TECHNIQUE ET FONCTIONNEL
+Projet : Système de Gestion Scolaire (SaaS)
+Version : 1.0
+Cible : Établissements Maternels et Primaires (Système Bilingue FR/EN)
+
+1. PRÉSENTATION GÉNÉRALE
+Le Contexte : Les établissements scolaires font face à des défis majeurs : gestion manuelle des paiements (risques d'erreurs), suivi pédagogique fastidieux, et communication difficile avec les parents.
+L'Objectif : Fournir une plateforme web moderne, rapide et 100% bilingue qui centralise l'administration, la pédagogie et la finance, tout en offrant un espace dédié aux parents.
+
+2. ARCHITECTURE TECHNIQUE (Le socle du projet)
+Frontend : React.js, Vite, TypeScript, Tailwind CSS (Interface moderne, réactive, adaptée aux mobiles).
+
+Backend : Node.js, Express.js, TypeScript (API REST sécurisée).
+
+Base de données : MySQL (Gestion via XAMPP pour le développement local).
+
+Sécurité : Authentification par JWT (JSON Web Tokens) avec rôles et permissions (RBAC).
+
+Traduction : Système i18n intégré pour basculer instantanément tout le site du Français à l'Anglais.
+
+3. DÉTAIL DES MODULES ET ÉTAT D'AVANCEMENT
+Légende : ✅ Terminé | 🟡 En cours | ❌ À faire
+
+📂 MODULE A : CONFIGURATION DE L'ÉTABLISSEMENT ✅ (Terminé)
+Ce qui est fait :
+
+Gestion des Sections (Francophone / Anglophone).
+
+Gestion des Cycles (Maternelle / Primaire).
+
+Gestion des Niveaux (PS, MS, GS, SIL, CP, CE1, CE2, CM1, CM2, Class 1 à 6).
+
+Création des Salles de classe avec capacité d'accueil.
+
+Ce qu'on propose d'ajouter : Configuration des années scolaires (passer de 2026-2027 à 2027-2028 en un clic).
+
+🎓 MODULE B : GESTION DES ÉLÈVES ✅ (Terminé à 90%)
+Ce qui est fait :
+
+Inscription d'un élève avec génération automatique du Matricule (ex: GSB00001).
+
+Fiche élève complète (Nom, Prénom, Date de naissance, Sexe, Tuteur).
+
+Modification rapide, Archivage (pour les élèves qui partent) et Suppression.
+
+Barre de recherche instantanée.
+
+Ce qu'on propose d'ajouter : Upload de la photo de l'élève et de l'acte de naissance (scan PDF). Gestion des fratries (lier plusieurs enfants à un même parent).
+
+💰 MODULE C : FINANCES ET PAIEMENTS ✅ (Terminé à 95%)
+Ce qui est fait :
+
+Définition du montant total de la scolarité par élève.
+
+Application de Réductions (bourses, enfants du personnel).
+
+Calcul des 4 tranches (Inscription, 1ère, 2ème, 3ème).
+
+Modification manuelle des montants de chaque tranche pour un élève spécifique.
+
+Enregistrement des paiements (Espèces, Mobile Money, Virement, Chèque).
+
+Paiements facultatifs (Transport, Tenue de sport, Cantine).
+
+Historique complet et calcul en temps réel du "Reste à payer".
+
+Ce qu'on propose d'ajouter :
+
+Génération de Reçu PDF : Impression du reçu après paiement.
+
+Envoi automatique par WhatsApp/SMS : Le parent reçoit son reçu numérique.
+
+Journal des suppressions de reçus (pour contrer les fraudes de caisses).
+
+📝 MODULE D : PÉDAGOGIE, NOTES ET BULLETINS ❌ (À faire - Priorité 1)
+Ce qui est fait : Rien pour l'instant (structure de base uniquement).
+
+Ce qu'il y a à faire :
+
+Création des matières et attribution des coefficients par classe.
+
+Interface de Saisie des notes intuitive pour les professeurs (par séquence/trimestre).
+
+Calcul automatique : Moyenne par matière, Moyenne générale, et Rang de l'élève.
+
+Génération des Bulletins : Création automatique du bulletin scolaire.
+
+Nos propositions d'amélioration (Pour dominer le marché) :
+
+Bulletins bilingues : Le bulletin se génère en Français ou en Anglais selon la section de l'élève.
+
+Templates personnalisables : Choix du design du bulletin (Classique, Moderne, Officiel).
+
+Génération automatique du Tableau d'Honneur (Top 10 des meilleurs élèves).
+
+📊 MODULE E : ÉTATS ET RAPPORTS FINANCIERS ❌ (À faire - Priorité 2)
+Ce qui est fait : Rien (les données sont en base, mais pas encore affichées sous forme de rapport).
+
+Ce qu'il y a à faire :
+
+Génération de la liste des Élèves Solvables (ont tout payé).
+
+Génération de la liste des Élèves Insolvables (avec le montant exact restant dû).
+
+Édition des listes nominatives par classe.
+
+Nos propositions d'amélioration :
+
+Exportation Excel/PDF de tous les rapports en un clic.
+
+Prédictif IA : Alerte automatique sur les élèves à risque de décrochage (beaucoup d'absences + impayés).
+
+📅 MODULE F : DISCIPLINE ET VIE SCOLAIRE ❌ (À faire)
+Ce qui est fait : Rien.
+
+Ce qu'il y a à faire :
+
+Registre des absences (saisie quotidienne par les surveillants).
+
+Gestion des retards et des sanctions.
+
+Emploi du temps des classes.
+
+Nos propositions d'amélioration :
+
+Alerte SMS instantanée : Dès qu'un élève est marqué absent, un SMS part automatiquement vers le parent.
+
+Calcul automatique des taux d'assiduité.
+
+📄 MODULE G : DOCUMENTS OFFICIELS ❌ (À faire)
+Ce qui est fait : Rien.
+
+Ce qu'il y a à faire : Génération des certificats de scolarité, badges scolaires, certificats de travail.
+
+Nos propositions d'amélioration :
+
+Badges avec QR Code : Chaque badge élève contient un QR code scannable.
+
+Signature électronique : Les certificats sont infalsifiables grâce à un QR Code de vérification en ligne.
+
+🔒 MODULE H : ADMINISTRATION ET SÉCURITÉ 🟡 (En cours)
+Ce qui est fait : Authentification (Login/Mot de passe), gestion des Tokens de session.
+
+Ce qu'il y a à faire :
+
+Interface de création/modification des Utilisateurs (Directeur, Économe, Prof).
+
+Attribution des Rôles et Permissions.
+
+Journal d'audit : Historique de toutes les actions sensibles (qui a modifié une note ? Qui a supprimé un reçu ?).
+
+📱 MODULE I : PORTAIL PARENT & MOBILE (Innovation majeure)
+Ce qui est fait : Rien.
+
+Ce qu'il y a à faire :
+
+Une interface simplifiée (PWA) accessible sur téléphone par les parents.
+
+Consultation des notes et des absences en temps réel.
+
+Paiement en ligne via Mobile Money (Orange Money / MTN MoMo).
+
+4. PLAN DE DÉPLOIEMENT (ROADMAP)
+Phase 1 (Actuelle) : Finalisation du module de paiement et création du module États (Solvables/Insolvables).
+
+Phase 2 : Développement du module Notes et Génération des Bulletins PDF.
+
+Phase 3 : Module Discipline (Absences) et Documents Officiels.
+
+Phase 4 : Création du Portail Parent et intégration des paiements mobiles.
+
+Phase 5 : Mise en ligne (Hébergement web) et formation du personnel.
+
+5. NOS ATOUTS PAR RAPPORT AUX LOGICIELS CLASSIQUES
+Pour garantir le succès de ce projet, voici les innovations technologiques que nous intégrons :
+
+Bilingue Natif (FR/EN) : Aucun autre logiciel ne propose un basculement instantané de tout le système et des bulletins.
+
+Mode Hors-ligne (Offline-First) : L'école peut continuer à travailler si internet coupe. Les données se synchronisent dès le retour du réseau.
+
+Documents Sécurisés par QR Code : Zéro falsification possible.
+
+Design Moderne et Responsive : Utilisable sur un ordinateur de bureau, une tablette, ou un smartphone.
