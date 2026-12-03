@@ -1,100 +1,36 @@
-# School Management System
+# School Management — Gestion Scolaire
 
-Full-stack school management application for managing students, classes, subjects, payments, and grades.
+Application de gestion d'école bilingue (FR/EN) — Cameroun.
 
-## Tech Stack
+## Stack technique
+- **Frontend** : React + Vite + TypeScript + Tailwind
+- **Backend** : Node.js + Express + TypeScript
+- **Base de données** : MySQL (via XAMPP)
 
-### Backend
-- Node.js + Express + TypeScript
-- Prisma ORM (PostgreSQL)
-- JWT Authentication
-- Zod validation
+## Installation
 
-### Frontend
-- React 18 + TypeScript + Vite
-- Tailwind CSS
-- React Router
-- Axios
+### 1. Base de données (XAMPP)
+1. Ouvrir XAMPP et démarrer **Apache** et **MySQL**.
+2. Ouvrir `http://localhost/phpmyadmin`.
+3. Créer une base de données `school_management` (utf8mb4_unicode_ci).
+4. Cliquer sur la base → onglet **Importer** → sélectionner `backend/database/schema.sql` → Exécuter.
 
-## Features
-
-- Authentication (Admin / Teacher roles)
-- Students CRUD
-- Classes management
-- Subjects management
-- Payments tracking
-- Grades management
-- Dashboard with statistics
-
-## Getting Started
-
-### Prerequisites
-- Node.js 18+
-- PostgreSQL
-
-### Backend Setup
-
-```bash
+### 2. Backend
+\`\`\`bash
 cd backend
-cp .env.example .env
-# Edit .env with your DATABASE_URL and JWT_SECRET
+cp .env.example .env   # Configurer DB_USER=root, DB_PASSWORD= (vide pour XAMPP)
 npm install
-npx prisma migrate dev
-npx prisma db seed
-npm run dev
-```
+npm run seed           # Crée l'école + admin + 18 classes
+npm run dev            # → http://localhost:4000
+\`\`\`
 
-Backend runs on http://localhost:4000
-
-### Frontend Setup
-
-```bash
+### 3. Frontend
+\`\`\`bash
 cd frontend
 npm install
-npm run dev
-```
+npm run dev            # → http://localhost:5173
+\`\`\`
 
-Frontend runs on http://localhost:5173
-
-## Default Credentials
-
-After seeding:
-
-- **Admin**: admin@school.com / password123
-- **Teacher**: teacher@school.com / password123
-
-## Project Structure
-
-```
-school-management/
-├── backend/
-│   ├── prisma/
-│   │   ├── schema.prisma
-│   │   └── seed.ts
-│   └── src/
-│       ├── server.ts
-│       ├── env.ts
-│       ├── prisma.ts
-│       ├── auth.ts
-│       ├── validate.ts
-│       └── modules/
-│           ├── auth.ts
-│           ├── students.ts
-│           ├── classes.ts
-│           ├── subjects.ts
-│           ├── payments.ts
-│           └── grades.ts
-└── frontend/
-    └── src/
-        ├── pages/
-        │   ├── Login.tsx
-        │   ├── Dashboard.tsx
-        │   ├── Students.tsx
-        │   ├── Classes.tsx
-        │   ├── Subjects.tsx
-        │   ├── Payments.tsx
-        │   └── Grades.tsx
-        ├── App.tsx
-        ├── AuthContext.tsx
-        └── ...
-```
+## Connexion
+- **Email** : `admin@school.com`
+- **Mot de passe** : `password123`

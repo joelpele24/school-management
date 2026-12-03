@@ -2,19 +2,15 @@ export type Language = 'fr' | 'en';
 
 export const translations = {
   fr: {
-    // Brand
     appName: "SCHOOLMGR",
     appSubtitle: "Gestion scolaire",
     welcomeUser: "Utilisateur",
-    // Rôles
     roleSuperAdmin: "Super Admin", roleDirector: "Directeur", roleEconomist: "Économe",
     roleTeacher: "Enseignant", roleParent: "Parent", roleSecretary: "Secrétaire",
-    // Menu
     dashboard: "Tableau de bord",
     economy: "Économie", notes: "Notes", persons: "Personnes", documents: "Documents",
     states: "États", discipline: "Discipline", accounting: "Comptabilité",
     stocks: "Stocks", administration: "Administration", security: "Sécurité",
-    // Sous-menus
     registration: "Inscription", school_fee: "Paiement scolarité", view_payments: "Consulter paiements",
     reductions: "Réductions", banks: "Banques",
     grades_entry: "Saisie des notes", subjects: "Matières", sequences: "Séquences",
@@ -28,42 +24,90 @@ export const translations = {
     school: "École", school_year: "Année scolaire", sections: "Sections", cycles: "Cycles",
     levels: "Niveaux", classes: "Classes", classrooms: "Salles de classe",
     roles: "Rôles", users: "Utilisateurs", deletion_log: "Journal des suppressions",
-    // Actions
+    
     add: "Ajouter", new: "Nouveau", edit: "Modifier", delete: "Supprimer",
     save: "Enregistrer", cancel: "Annuler", confirmDelete: "Confirmer la suppression ?",
     search: "Rechercher...", loading: "Chargement...", actions: "Actions", noData: "Aucune donnée",
-    // Champs
     name: "Nom", level: "Niveau", capacity: "Capacité", section: "Section", cycle: "Cycle",
     priority: "Priorité", language: "Langue", class: "Classe", gender: "Sexe",
     male: "Masculin", female: "Féminin", birth_date: "Date de naissance",
     matricule: "Matricule", lastName: "Nom", firstName: "Prénom", coefficient: "Coefficient",
-    logout: "Déconnexion",
-    // Dashboard
-    dashboardTitle: "Tableau de bord",
-    dashboardSubtitle: "Vue d'ensemble de l'établissement",
+    logout: "Déconnexion", date: "Date", details: "Détails",
+    
+    dashboardTitle: "Tableau de bord", dashboardSubtitle: "Vue d'ensemble de l'établissement",
     totalStudents: "Élèves", totalClasses: "Classes", totalPayments: "Paiements", totalGrades: "Notes",
-    // Login
+    
     loginTitle: "Connexion", email: "Email", password: "Mot de passe",
     loginBtn: "Se connecter", loginError: "Identifiants invalides ou serveur éteint.",
-    // Students
+    
     studentsTitle: "Élèves", registerStudent: "Inscrire un élève",
     studentsCount: "élève(s) inscrit(s)", noStudents: "Aucun élève inscrit pour le moment.",
     modalInscription: "Inscription d'un élève", chooseClass: "-- Choisir une classe --",
-    // Classes
+    
     classesTitle: "Gestion des classes", className: "Nom de la classe",
     noClassesFound: "Aucune classe trouvée", loadingClasses: "Chargement des classes...",
-    // Subjects / Grades
     subjectsTitle: "Matières", gradesTitle: "Notes",
-    // Sections / Cycles / Levels
+    
     sectionsTitle: "Sections", sectionsCount: "section(s) enregistrée(s)",
     newSection: "Nouvelle section", sectionName: "Nom de la section", editSection: "Modifier la section", createSection: "Créer",
     cyclesTitle: "Cycles", cyclesCount: "cycle(s)", newCycle: "Nouveau cycle",
     cycleName: "Nom du cycle", editCycle: "Modifier le cycle",
     levelsTitle: "Niveaux", levelsCount: "niveau(x)", newLevel: "Nouveau niveau",
     levelName: "Nom du niveau", editLevel: "Modifier le niveau", priorityHint: "Priorité (0 = premier)",
-    // Placeholder / Langues
+    
     underConstruction: "En construction", underConstructionDesc: "Cette page sera créée très bientôt.",
-    french: "Français", english: "Anglais"
+    french: "Français", english: "Anglais",
+
+    // PAIEMENTS
+    paymentTitle: "Paiement scolarité",
+    searchStudent: "Rechercher un élève par nom ou matricule...",
+    addPayment: "Ajouter Paiement",
+    optionalPayment: "Paiement facultatif",
+    tuitionAmount: "Montant scolarité",
+    discounts: "Réductions",
+    netTuition: "Scolarité nette",
+    totalPaid: "Total avancé",
+    remainingToPay: "Reste à payer",
+    paymentHistory: "Historique des paiements",
+    tranchesDetail: "Détail des tranches",
+    tranche: "Tranche",
+    expected: "Attendu",
+    paid: "Avancé",
+    due: "Reste",
+    noPayment: "Aucun paiement",
+    productService: "Produit / Service",
+    amount: "Montant",
+    paymentMethod: "Mode de règlement",
+    cash: "Espèces",
+    mobileMoney: "Mobile Money",
+    bankTransfer: "Virement",
+    check: "Chèque",
+    validate: "Valider",
+    trancheInscription: "INSCRIPTION",
+    trancheFirst: "PREMIERE TRANCHE",
+    trancheSecond: "DEUXIEME TRANCHE",
+    trancheThird: "TROISIEME TRANCHE",
+    tenueSport: "TENUE DE SPORT",
+    transport: "TRANSPORT",
+    activites: "ACTIVITES",
+    cantine: "CANTINE",
+    fournitures: "FOURNITURES",
+    addPaymentTitle: "Ajouter un paiement de scolarité",
+    optionalPaymentTitle: "Paiement facultatif",
+    
+    // MODIFIER LES TRANCHES
+    editTranches: "Modifier les tranches",
+    editTranchesTitle: "Personnaliser les tranches",
+    editTranchesDesc: "Laissez vide pour utiliser le calcul automatique (10% / 55% / 20% / 15%)",
+    resetTranches: "Réinitialiser",
+    tranchesSaved: "Tranches mises à jour avec succès",
+
+    // MODIFIER SCOLARITÉ
+    editTuition: "Modifier la scolarité",
+    editTuitionTitle: "Modifier le montant et la réduction",
+    totalTuitionLabel: "Montant scolarité total",
+    discountLabel: "Réduction",
+    tuitionSaved: "Scolarité mise à jour avec succès"
   },
   en: {
     appName: "SCHOOLMGR", appSubtitle: "School Management", welcomeUser: "User",
@@ -86,6 +130,7 @@ export const translations = {
     school: "School", school_year: "School Year", sections: "Sections", cycles: "Cycles",
     levels: "Levels", classes: "Classes", classrooms: "Classrooms",
     roles: "Roles", users: "Users", deletion_log: "Deletion Log",
+    
     add: "Add", new: "New", edit: "Edit", delete: "Delete",
     save: "Save", cancel: "Cancel", confirmDelete: "Confirm deletion?",
     search: "Search...", loading: "Loading...", actions: "Actions", noData: "No data",
@@ -93,24 +138,81 @@ export const translations = {
     priority: "Priority", language: "Language", class: "Class", gender: "Gender",
     male: "Male", female: "Female", birth_date: "Date of Birth",
     matricule: "Registration No.", lastName: "Last Name", firstName: "First Name", coefficient: "Coefficient",
-    logout: "Logout",
+    logout: "Logout", date: "Date", details: "Details",
+    
     dashboardTitle: "Dashboard", dashboardSubtitle: "School overview",
     totalStudents: "Students", totalClasses: "Classes", totalPayments: "Payments", totalGrades: "Grades",
+    
     loginTitle: "Login", email: "Email", password: "Password",
     loginBtn: "Sign In", loginError: "Invalid credentials or server offline.",
+    
     studentsTitle: "Students", registerStudent: "Register a Student",
     studentsCount: "student(s) registered", noStudents: "No students registered yet.",
     modalInscription: "Student Registration", chooseClass: "-- Choose a class --",
+    
     classesTitle: "Class Management", className: "Class Name",
     noClassesFound: "No classes found", loadingClasses: "Loading classes...",
     subjectsTitle: "Subjects", gradesTitle: "Grades",
+    
     sectionsTitle: "Sections", sectionsCount: "section(s) registered",
     newSection: "New Section", sectionName: "Section Name", editSection: "Edit Section", createSection: "Create",
     cyclesTitle: "Cycles", cyclesCount: "cycle(s)", newCycle: "New Cycle",
     cycleName: "Cycle Name", editCycle: "Edit Cycle",
     levelsTitle: "Levels", levelsCount: "level(s)", newLevel: "New Level",
     levelName: "Level Name", editLevel: "Edit Level", priorityHint: "Priority (0 = first)",
+    
     underConstruction: "Under Construction", underConstructionDesc: "This page will be created very soon.",
-    french: "French", english: "English"
+    french: "French", english: "English",
+
+    // PAYMENTS
+    paymentTitle: "School Fee Payment",
+    searchStudent: "Search a student by name or registration number...",
+    addPayment: "Add Payment",
+    optionalPayment: "Optional Payment",
+    tuitionAmount: "Tuition Amount",
+    discounts: "Discounts",
+    netTuition: "Net Tuition",
+    totalPaid: "Total Paid",
+    remainingToPay: "Remaining to Pay",
+    paymentHistory: "Payment History",
+    tranchesDetail: "Installments Detail",
+    tranche: "Installment",
+    expected: "Expected",
+    paid: "Paid",
+    due: "Due",
+    noPayment: "No payments",
+    productService: "Product / Service",
+    amount: "Amount",
+    paymentMethod: "Payment Method",
+    cash: "Cash",
+    mobileMoney: "Mobile Money",
+    bankTransfer: "Bank Transfer",
+    check: "Check",
+    validate: "Validate",
+    trancheInscription: "REGISTRATION",
+    trancheFirst: "FIRST INSTALLMENT",
+    trancheSecond: "SECOND INSTALLMENT",
+    trancheThird: "THIRD INSTALLMENT",
+    tenueSport: "SPORTS KIT",
+    transport: "TRANSPORT",
+    activites: "ACTIVITIES",
+    cantine: "CANTEEN",
+    fournitures: "SUPPLIES",
+    addPaymentTitle: "Add a tuition payment",
+    optionalPaymentTitle: "Optional payment",
+
+    // EDIT TRANCHES
+    editTranches: "Edit Installments",
+    editTranchesTitle: "Customize Installments",
+    editTranchesDesc: "Leave empty to use automatic calculation (10% / 55% / 20% / 15%)",
+    resetTranches: "Reset",
+    tranchesSaved: "Installments updated successfully",
+
+    // EDIT TUITION
+    editTuition: "Edit Tuition",
+    editTuitionTitle: "Edit amount and discount",
+    totalTuitionLabel: "Total Tuition Amount",
+    discountLabel: "Discount",
+    tuitionSaved: "Tuition updated successfully"
   }
 };

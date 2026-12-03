@@ -12,6 +12,16 @@ export function Payments() {
   const [showModal, setShowModal] = useState(false);
   const [modalMode, setModalMode] = useState<'main' | 'optional'>('main');
   const [form, setForm] = useState({ amount: '', method: 'CASH', product: 'TENUE DE SPORT', notes: '' });
+  
+  // Modal édition tranches
+  const [showTranchesModal, setShowTranchesModal] = useState(false);
+  const [tranchesForm, setTranchesForm] = useState({ 
+    tuitionInscription: '', tuitionTranche1: '', tuitionTranche2: '', tuitionTranche3: '' 
+  });
+
+  // Modal édition scolarité (montant + réduction)
+  const [showTuitionModal, setShowTuitionModal] = useState(false);
+  const [tuitionForm, setTuitionForm] = useState({ totalTuition: '', discount: '' });
 
   useEffect(() => {
     if (!query.trim()) { setResults([]); return; }
@@ -51,23 +61,88 @@ export function Payments() {
     } catch (err: any) { alert(err.response?.data?.error || 'Error'); }
   };
 
+  // OUVERTURE MODAL TRANCHE
+  const openEditTranches = () => {
+    if (!selected) return;
+    setTranchesForm({
+      tuitionInscription: selected.tuitionInscription != null ? String(selected.tuitionInscription) : '',
+      tuitionTranche1: selected.tuitionTranche1 != null ? String(selected.tuitionTranche1) : '',
+      tuitionTranche2: selected.tuitionTranche2 != null ? String(selected.tuitionTranche2) : '',
+      tuitionTranche3: selected.tuitionTranche3 != null ? String(selected.tuitionTranche3) : ''
+    });
+    setShowTranchesModal(true);
+  };
+
+  const saveTranches = async () => {
+    try {
+      await api.put(`/students/${selected.id}/tranches`, {
+        tuitionInscription: tranchesForm.tuitionInscription === '' ? null : Number(tranchesForm.tuitionInscription),
+        tuitionTranche1: tranchesForm.tuitionTranche1 === '' ? null : Number(tranchesForm.tuitionTranche1),
+        tuitionTranche2: tranchesForm.tuitionTranche2 === '' ? null : Number(tranchesForm.tuitionTranche2),
+        tuitionTranche3: tranchesForm.tuitionTranche3 === '' ? null : Number(tranchesForm.tuitionTranche3)
+      });
+      setShowTranchesModal(false);
+      const { data } = await api.get(`/students/${selected.id}`);
+      setSelected(data);
+      alert(t('tranchesSaved'));
+    } catch (err: any) { alert(err.response?.data?.error || 'Error'); }
+  };
+
+  const resetTranches = () => {
+    setTranchesForm({ tuitionInscription: '', tuitionTranche1: '', tuitionTranche2: '', tuitionTranche3: '' });
+  };
+
+  // OUVERTURE MODAL SCOLARITÉ
+  const openEditTuition = () => {
+    if (!selected) return;
+    setTuitionForm({
+      totalTuition: String(selected.totalTuition),
+      discount: String(selected.discount)
+    });
+    setShowTuitionModal(true);
+  };
+
+  const saveTuition = async () => {
+    try {
+      await api.put(`/students/${selected.id}/finance`, {
+        totalTuition: Number(tuitionForm.totalTuition),
+        discount: Number(tuitionForm.discount)
+      });
+      setShowTuitionModal(false);
+      const { data } = await api.get(`/students/${selected.id}`);
+      setSelected(data);
+      alert(t('tuitionSaved'));
+    } catch (err: any) { alert(err.response?.data?.error || 'Error'); }
+  };
+
   const compute = () => {
     if (!selected) return null;
-    const total = selected.totalTuition - selected.discount;
+    const total = Number(selected.totalTuition) - Number(selected.discount);
+    
+    const inscription = selected.tuitionInscription != null ? Number(selected.tuitionInscription) : Math.round(total * 0.10);
+    const t1 = selected.tuitionTranche1 != null ? Number(selected.tuitionTranche1) : Math.round(total * 0.55);
+    const t2 = selected.tuitionTranche2 != null ? Number(selected.tuitionTranche2) : Math.round(total * 0.20);
+    const t3 = selected.tuitionTranche3 != null ? Number(selected.tuitionTranche3) : Math.round(total * 0.15);
+
     const tranches = [
-      { label: 'INSCRIPTION', amount: Math.round(total * 0.10) },
-      { label: 'PREMIERE TRANCHE', amount: Math.round(total * 0.55) },
-      { label: 'DEUXIEME TRANCHE', amount: Math.round(total * 0.20) },
-      { label: 'TROISIEME TRANCHE', amount: Math.round(total * 0.15) }
+      { label: 'INSCRIPTION', amount: inscription },
+      { label: 'PREMIERE TRANCHE', amount: t1 },
+      { label: 'DEUXIEME TRANCHE', amount: t2 },
+      { label: 'TROISIEME TRANCHE', amount: t3 }
     ];
+
     const paid: Record<string, number> = {};
     selected.payments?.forEach((p: any) => {
-      p.details?.forEach((d: any) => { paid[d.label] = (paid[d.label] || 0) + d.amount; });
+      p.details?.forEach((d: any) => { 
+        paid[d.label] = Number(paid[d.label] || 0) + Number(d.amount); 
+      });
     });
     const trancheDetails = tranches.map(t => ({
-      ...t, paid: paid[t.label] || 0, due: Math.max(0, t.amount - (paid[t.label] || 0))
+      ...t, 
+      paid: paid[t.label] || 0, 
+      due: Math.max(0, t.amount - (paid[t.label] || 0))
     }));
-    const totalPaid = TRANCHES_KEYS.reduce((sum, k) => sum + (paid[k] || 0), 0);
+    const totalPaid = TRANCHES_KEYS.reduce((sum, k) => sum + Number(paid[k] || 0), 0);
     return { total, net: total, trancheDetails, totalPaid, remaining: total - totalPaid };
   };
 
@@ -110,7 +185,13 @@ export function Payments() {
                 <h2 className="text-lg font-extrabold text-teal-950">{selected.lastName} {selected.firstName}</h2>
                 <p className="text-xs text-slate-500 font-mono">{selected.matricule} · {selected.class?.name}</p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 flex-wrap">
+                <button onClick={openEditTuition} className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-3 py-2 rounded-lg flex items-center gap-1">
+                  ✏️ {t('editTuition')}
+                </button>
+                <button onClick={openEditTranches} className="bg-slate-600 hover:bg-slate-700 text-white text-sm font-bold px-3 py-2 rounded-lg">
+                  ⚙️ {t('editTranches')}
+                </button>
                 <button onClick={openOptional} className="bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold px-3 py-2 rounded-lg">
                   {t('optionalPayment')}
                 </button>
@@ -123,11 +204,11 @@ export function Payments() {
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
               <div className="bg-slate-50 rounded-lg p-3">
                 <p className="text-[10px] uppercase font-bold text-slate-500">{t('tuitionAmount')}</p>
-                <p className="text-lg font-bold text-teal-950">{selected.totalTuition.toLocaleString()}</p>
+                <p className="text-lg font-bold text-teal-950">{Number(selected.totalTuition).toLocaleString()}</p>
               </div>
               <div className="bg-slate-50 rounded-lg p-3">
                 <p className="text-[10px] uppercase font-bold text-slate-500">{t('discounts')}</p>
-                <p className="text-lg font-bold text-slate-700">{selected.discount.toLocaleString()}</p>
+                <p className="text-lg font-bold text-slate-700">{Number(selected.discount).toLocaleString()}</p>
               </div>
               <div className="bg-teal-50 rounded-lg p-3 border border-teal-200">
                 <p className="text-[10px] uppercase font-bold text-teal-700">{t('netTuition')}</p>
@@ -153,8 +234,8 @@ export function Payments() {
                 <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
                   <tr>
                     <th className="px-3 py-2 text-left">{t('amount')}</th>
-                    <th className="px-3 py-2 text-left">{t('birth_date')}</th>
-                    <th className="px-3 py-2 text-left">{t('name')}</th>
+                    <th className="px-3 py-2 text-left">{t('date')}</th>
+                    <th className="px-3 py-2 text-left">{t('details')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -163,10 +244,10 @@ export function Payments() {
                   )}
                   {selected.payments?.map((p: any) => (
                     <tr key={p.id} className="border-t border-slate-100">
-                      <td className="px-3 py-2 font-bold text-teal-950">{p.amount.toLocaleString()}</td>
+                      <td className="px-3 py-2 font-bold text-teal-950">{Number(p.amount).toLocaleString()}</td>
                       <td className="px-3 py-2 text-slate-600 text-xs">{new Date(p.createdAt).toLocaleDateString()}</td>
                       <td className="px-3 py-2 text-slate-500 text-xs">
-                        {p.details?.map((d: any) => `${trancheLabel(d.label)}: ${d.amount.toLocaleString()}`).join(' · ')}
+                        {p.details?.map((d: any) => `${trancheLabel(d.label)}: ${Number(d.amount).toLocaleString()}`).join(' · ')}
                       </td>
                     </tr>
                   ))}
@@ -205,6 +286,7 @@ export function Payments() {
         </>
       )}
 
+      {/* MODAL PAIEMENT */}
       {showModal && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/60 p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
@@ -240,6 +322,64 @@ export function Payments() {
               <div className="flex justify-end gap-2 pt-3">
                 <button onClick={() => setShowModal(false)} className="px-4 py-2 border rounded-lg text-sm">{t('cancel')}</button>
                 <button onClick={submit} className="px-4 py-2 bg-teal-700 text-white rounded-lg text-sm">{t('validate')}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL ÉDITION SCOLARITÉ */}
+      {showTuitionModal && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/60 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+            <h2 className="text-lg font-extrabold text-teal-950 mb-4">{t('editTuitionTitle')}</h2>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold mb-1">{t('totalTuitionLabel')}</label>
+                <input type="number" value={tuitionForm.totalTuition} onChange={e => setTuitionForm({ ...tuitionForm, totalTuition: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="95000" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">{t('discountLabel')}</label>
+                <input type="number" value={tuitionForm.discount} onChange={e => setTuitionForm({ ...tuitionForm, discount: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="0" />
+              </div>
+              <div className="flex justify-end gap-2 pt-3">
+                <button onClick={() => setShowTuitionModal(false)} className="px-4 py-2 border rounded-lg text-sm">{t('cancel')}</button>
+                <button onClick={saveTuition} className="px-4 py-2 bg-teal-700 text-white rounded-lg text-sm">{t('save')}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL ÉDITION TRANCHES */}
+      {showTranchesModal && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/60 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6">
+            <h2 className="text-lg font-extrabold text-teal-950 mb-2">{t('editTranchesTitle')}</h2>
+            <p className="text-xs text-slate-500 mb-4">{t('editTranchesDesc')}</p>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold mb-1">{t('trancheInscription')}</label>
+                <input type="number" value={tranchesForm.tuitionInscription} onChange={e => setTranchesForm({ ...tranchesForm, tuitionInscription: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="Automatique : 9 500" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">{t('trancheFirst')}</label>
+                <input type="number" value={tranchesForm.tuitionTranche1} onChange={e => setTranchesForm({ ...tranchesForm, tuitionTranche1: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="Automatique : 52 250" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">{t('trancheSecond')}</label>
+                <input type="number" value={tranchesForm.tuitionTranche2} onChange={e => setTranchesForm({ ...tranchesForm, tuitionTranche2: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="Automatique : 19 000" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">{t('trancheThird')}</label>
+                <input type="number" value={tranchesForm.tuitionTranche3} onChange={e => setTranchesForm({ ...tranchesForm, tuitionTranche3: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="Automatique : 14 250" />
+              </div>
+              <div className="flex justify-between items-center pt-3">
+                <button onClick={resetTranches} className="text-xs text-slate-500 hover:text-slate-700 underline">{t('resetTranches')}</button>
+                <div className="flex gap-2">
+                  <button onClick={() => setShowTranchesModal(false)} className="px-4 py-2 border rounded-lg text-sm">{t('cancel')}</button>
+                  <button onClick={saveTranches} className="px-4 py-2 bg-teal-700 text-white rounded-lg text-sm">{t('save')}</button>
+                </div>
               </div>
             </div>
           </div>

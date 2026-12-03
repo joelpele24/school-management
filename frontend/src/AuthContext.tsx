@@ -1,13 +1,17 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { api } from './api';
 
-type User = { id: string; email: string; firstName: string; lastName: string; role: string; schoolId?: string };
+type User = { 
+  id: string; email: string; firstName: string; lastName: string; role: string; schoolId?: string 
+};
+
 type Ctx = {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 };
+
 const C = createContext<Ctx>({} as Ctx);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -15,11 +19,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const t = localStorage.getItem('accessToken');
-    if (!t) { setLoading(false); return; }
+    const token = localStorage.getItem('accessToken');
+    if (!token) { setLoading(false); return; }
     api.get('/auth/me')
       .then(r => setUser(r.data))
-      .catch(() => localStorage.removeItem('accessToken'))
+      .catch(() => { localStorage.removeItem('accessToken'); setUser(null); })
       .finally(() => setLoading(false));
   }, []);
 
@@ -31,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
+    try { await api.post('/auth/logout'); } catch {}
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     setUser(null);

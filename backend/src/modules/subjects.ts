@@ -1,29 +1,29 @@
 import { Router } from 'express';
-import { z } from 'zod';
-import { prisma } from '../prisma';
+import { all, run } from '../db';
 import { authenticate } from '../auth';
-import { validate } from '../validate';
+import crypto from 'crypto';
 
 const r = Router();
 r.use(authenticate);
 
-const createSchema = z.object({ body: z.object({
-  name: z.string().min(1), code: z.string().optional(), coefficient: z.number().default(1)
-})});
-
 r.get('/', async (_req, res) => {
-  try { res.json(await prisma.subject.findMany()); } catch (e: any) { res.status(500).json({ error: e.message }); }
+  try { res.json(await all('SELECT * FROM Subject ORDER BY name ASC')); }
+  catch (e: any) { res.status(500).json({ error: e.message }); }
 });
 
-r.post('/', validate(createSchema), async (req, res) => {
+r.post('/', async (req, res) => {
   try {
-    const s = await prisma.subject.create({ data: (req as any).v.body });
-    res.status(201).json(s);
+    const { name, code, coefficient } = req.body;
+    const id = crypto.randomUUID();
+    await run('INSERT INTO Subject (id, name, code, coefficient) VALUES (?, ?, ?, ?)', [
+      id, name, code || null, Number(coefficient) || 1
+    ]);
+    res.status(201).json({ id, name, code, coefficient });
   } catch (e: any) { res.status(400).json({ error: e.message }); }
 });
 
 r.delete('/:id', async (req, res) => {
-  try { await prisma.subject.delete({ where: { id: req.params.id } }); res.json({ ok: true }); }
+  try { await run('DELETE FROM Subject WHERE id = ?', [req.params.id]); res.json({ ok: true }); }
   catch (e: any) { res.status(400).json({ error: e.message }); }
 });
 

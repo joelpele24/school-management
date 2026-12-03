@@ -3,11 +3,9 @@ import jwt, { SignOptions } from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { env } from './env';
 
-// Fonctions pour les mots de passe
 export const hashPwd = (p: string) => bcrypt.hash(p, 10);
 export const verifyPwd = (p: string, h: string) => bcrypt.compare(p, h);
 
-// Fonctions pour les Tokens JWT
 export const signAccess = (payload: any) =>
   jwt.sign(payload, env.jwtSecret, { expiresIn: '15m' } as SignOptions);
 export const signRefresh = (payload: any) =>
@@ -15,14 +13,11 @@ export const signRefresh = (payload: any) =>
 export const verifyAccess = (t: string) => jwt.verify(t, env.jwtSecret);
 export const verifyRefresh = (t: string) => jwt.verify(t, env.jwtRefreshSecret);
 
-// Types et Middleware d'authentification
 export type AuthPayload = { userId: string; role: string; schoolId?: string | null };
 
 declare global {
   namespace Express {
-    interface Request {
-      auth?: AuthPayload;
-    }
+    interface Request { auth?: AuthPayload; }
   }
 }
 

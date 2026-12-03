@@ -4,7 +4,6 @@ export const api = axios.create({
   baseURL: 'http://localhost:4000/api' 
 });
 
-// À chaque requête, on regarde si on a un token dans le navigateur
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('accessToken');
   if (token) {
