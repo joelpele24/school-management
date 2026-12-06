@@ -1,14 +1,28 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { useLanguage } from './LanguageContext';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Language } from './i18n';
+import { api } from './api';
 
 export function Layout() {
   const { user, logout } = useAuth();
   const { lang, setLang, t } = useLanguage();
   const nav = useNavigate();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [alertCount, setAlertCount] = useState(0);
+
+  // Charger le nombre d'alertes toutes les 60 secondes
+  useEffect(() => {
+    const loadAlerts = () => {
+      api.get('/promises/alerts/all')
+        .then(r => setAlertCount(r.data.total))
+        .catch(() => {});
+    };
+    loadAlerts();
+    const interval = setInterval(loadAlerts, 60000);
+    return () => clearInterval(interval);
+  }, []);
 
   const translateRole = (role: string) => {
     const map: Record<string, any> = {
@@ -87,6 +101,7 @@ export function Layout() {
 
   return (
     <div className="min-h-screen flex bg-slate-50">
+      {/* SIDEBAR */}
       <aside className="w-64 bg-teal-800 text-white flex flex-col h-screen overflow-y-auto">
         <div className="h-16 px-5 flex items-center gap-3 border-b border-teal-700 sticky top-0 bg-teal-800 z-10">
           <div className="w-8 h-8 rounded bg-teal-500 grid place-items-center font-black text-white">S</div>
@@ -122,6 +137,16 @@ export function Layout() {
               )}
             </div>
           ))}
+
+          {/* LIEN TRANSPORT ET PROMESSES */}
+          <div className="border-t border-teal-700 mt-2 pt-2">
+            <NavLink to="/transport" className={({ isActive }) => `flex items-center gap-3 px-5 py-3 text-sm transition ${isActive ? 'bg-teal-900 border-l-4 border-teal-400 font-bold' : 'hover:bg-teal-700 border-l-4 border-transparent'}`}>
+              <span>🚌</span> Transport
+            </NavLink>
+            <NavLink to="/promesses" className={({ isActive }) => `flex items-center gap-3 px-5 py-3 text-sm transition ${isActive ? 'bg-teal-900 border-l-4 border-teal-400 font-bold' : 'hover:bg-teal-700 border-l-4 border-transparent'}`}>
+              <span>📝</span> Promesses
+            </NavLink>
+          </div>
         </nav>
 
         <div className="p-4 border-t border-teal-700">
@@ -141,7 +166,24 @@ export function Layout() {
       </aside>
 
       <div className="flex-1 flex flex-col h-screen">
+        {/* HEADER AVEC CLOCHE ET LANGUE */}
         <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-end px-6 gap-3 flex-none">
+          
+          {/* CLOCHE D'ALERTES */}
+          <button 
+            onClick={() => nav('/alerts')}
+            className={`relative p-2.5 rounded-xl transition ${alertCount > 0 ? 'text-amber-600 bg-amber-50 animate-pulse' : 'text-slate-600 hover:bg-slate-100'}`}
+            title="Centre d'alertes"
+          >
+            <span className={`text-xl inline-block ${alertCount > 0 ? 'animate-bounce' : ''}`}>🔔</span>
+            {alertCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-bold min-w-[20px] h-5 rounded-full grid place-items-center px-1 ring-2 ring-white animate-pulse">
+                {alertCount}
+              </span>
+            )}
+          </button>
+
+          {/* LANGUE */}
           <span className="text-sm font-semibold text-slate-500">{t('language')} :</span>
           <select value={lang} onChange={(e) => setLang(e.target.value as Language)}
             className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold text-teal-950 outline-none focus:border-teal-500 cursor-pointer">
@@ -149,6 +191,7 @@ export function Layout() {
             <option value="en">🇬🇧 {t('english')}</option>
           </select>
         </header>
+
         <main className="flex-1 overflow-auto bg-gray-100">
           <Outlet />
         </main>

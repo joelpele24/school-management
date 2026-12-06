@@ -1,37 +1,38 @@
 import { Router } from 'express';
-import { all, run } from '../db';
+import { one, run } from '../db';
 import { authenticate } from '../auth';
-import crypto from 'crypto';
 
 const r = Router();
 r.use(authenticate);
 
 r.get('/', async (_req, res) => {
-  try { res.json(await all('SELECT * FROM Section ORDER BY name ASC')); }
-  catch (e: any) { res.status(500).json({ error: e.message }); }
+  try {
+    const school = await one('SELECT * FROM School LIMIT 1');
+    res.json(school);
+  } catch (e: any) { res.status(500).json({ error: e.message }); }
 });
 
-r.post('/', async (req, res) => {
+r.put('/logo', async (req, res) => {
   try {
-    const { name, language } = req.body;
-    if (!name) return res.status(400).json({ error: 'Nom obligatoire' });
-    const id = crypto.randomUUID();
-    await run('INSERT INTO Section (id, name, language) VALUES (?, ?, ?)', [id, name, language]);
-    res.status(201).json({ id, name, language });
+    const { logo } = req.body;
+    const school: any = await one('SELECT id FROM School LIMIT 1');
+    if (!school) return res.status(404).json({ error: 'École introuvable' });
+    await run('UPDATE School SET logo = ? WHERE id = ?', [logo, school.id]);
+    res.json({ ok: true });
   } catch (e: any) { res.status(400).json({ error: e.message }); }
 });
 
-r.put('/:id', async (req, res) => {
+r.put('/certificate/:type', async (req, res) => {
   try {
-    const { name, language } = req.body;
-    await run('UPDATE Section SET name = ?, language = ? WHERE id = ?', [name, language, req.params.id]);
-    res.json({ id: req.params.id, name, language });
-  } catch (e: any) { res.status(400).json({ error: e.message }); }
-});
+    const { type } = req.params; // 'floral', 'classic', 'festive'
+    const { image } = req.body;
+    const school: any = await one('SELECT id FROM School LIMIT 1');
+    if (!school) return res.status(404).json({ error: 'École introuvable' });
 
-r.delete('/:id', async (req, res) => {
-  try { await run('DELETE FROM Section WHERE id = ?', [req.params.id]); res.json({ ok: true }); }
-  catch (e: any) { res.status(400).json({ error: e.message }); }
+    const column = type === 'floral' ? 'certFloral' : type === 'classic' ? 'certClassic' : 'certFestive';
+    await run(`UPDATE School SET ${column} = ? WHERE id = ?`, [image, school.id]);
+    res.json({ ok: true });
+  } catch (e: any) { res.status(400).json({ error: e.message }); }
 });
 
 export default r;
